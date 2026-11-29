@@ -6,8 +6,8 @@
   <title>Registro - Seminario Teológico Bautista de Cuba Oriental</title>
   <style>
     :root {
-      --azul-seminario: #1a3a5c;
-      --verde-seminario: #4a7c59;
+      --azul-seminario: #1a3a5c; /* Azul oscuro del logo */
+      --verde-seminario: #4a7c59; /* Verde del mapa del logo */
     }
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -98,6 +98,7 @@
       text-align: center;
       font-weight: bold;
       display: none;
+      font-size: 14px;
     }
     .exito { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
     .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
@@ -107,7 +108,8 @@
 
 <div class="contenedor-formulario">
   <div class="logo-container">
-    <img src="https://rol123-m.github.io//Canvas-Oficial-del-STBCOr//assets/logo.png" alt="Logo Seminario" onerror="this.src='https://via.placeholder.com/180x180/1a3a5c/ffffff?text=STBCO'">
+    <!-- Logo del Seminario -->
+    <img src="https://rol123-m.github.io/Seminario-Teologico-Bautista-de-Cuba-Oriental/assets/logo.png" alt="Logo Seminario" onerror="this.src='https://via.placeholder.com/180x180/1a3a5c/ffffff?text=STBCO'">
   </div>
   
   <h2>Registro de Participantes</h2>
@@ -137,32 +139,34 @@
 </div>
 
 <script>
-  // ⚠️ REEMPLAZA ESTA URL CON LA TUYA DEL PASO 4 ⚠️
+  // URL exacta de tu implementación
   const URL_API = "https://script.google.com/macros/s/AKfycbyWFPxNnaVpDWXPorTSfwtjHn70W8Gw--zoEk-AYtlvtSIZqriYm7LuAK060jx-7Ekjvw/exec";
 
   document.getElementById('formularioRegistro').addEventListener('submit', async function(e) {
-    e.preventDefault();
+    e.preventDefault(); // Evita que la página se recargue
     
     const btn = document.getElementById('btnEnviar');
     const mensajeDiv = document.getElementById('mensaje');
     
+    // Estado de carga
     btn.disabled = true;
     btn.textContent = "Guardando...";
     mensajeDiv.style.display = 'none';
     
+    // Recopilar datos
     const datos = {
-      nombre: document.getElementById('nombre').value,
-      apellidos: document.getElementById('apellidos').value,
-      correo: document.getElementById('correo').value,
-      grupo: document.getElementById('grupo').value
+      nombre: document.getElementById('nombre').value.trim(),
+      apellidos: document.getElementById('apellidos').value.trim(),
+      correo: document.getElementById('correo').value.trim(),
+      grupo: document.getElementById('grupo').value.trim()
     };
     
     try {
-      // Llamada a la API usando fetch (POST)
+      // Enviamos como 'text/plain' para EVITAR la verificación CORS (preflight) de Google
       const respuesta = await fetch(URL_API, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'text/plain;charset=utf-8' 
         },
         body: JSON.stringify(datos)
       });
@@ -173,7 +177,7 @@
       if (resultado.exito) {
         mensajeDiv.className = 'exito';
         mensajeDiv.textContent = resultado.mensaje;
-        document.getElementById('formularioRegistro').reset();
+        document.getElementById('formularioRegistro').reset(); // Limpiar formulario
       } else {
         mensajeDiv.className = 'error';
         mensajeDiv.textContent = resultado.mensaje;
@@ -181,9 +185,10 @@
     } catch (error) {
       mensajeDiv.style.display = 'block';
       mensajeDiv.className = 'error';
-      mensajeDiv.textContent = "Error de conexión con el servidor. Revisa la consola.";
-      console.error(error);
+      mensajeDiv.textContent = "Error de conexión. Revisa tu internet e inténtalo de nuevo.";
+      console.error("Error detectado:", error);
     } finally {
+      // Restaurar botón siempre, haya éxito o error
       btn.disabled = false;
       btn.textContent = "Enviar Registro";
     }
